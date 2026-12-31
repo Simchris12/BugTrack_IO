@@ -2,12 +2,13 @@ package com.bugtrackio;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
-class BugTrackIoBackendApplicationTests {
+@ActiveProfiles("test")
+class BugtrackBackendApplicationTests {
 
     @Test
     void contextLoads() {
     }
-
 }
