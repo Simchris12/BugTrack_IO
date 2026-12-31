@@ -7,3 +7,7 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: create-drop
+app:
+  jwt:
+    secret: test-only-jwt-secret-key-for-bugtrack-io-must-be-long-enough-32chars
+    expiration-ms: 3600000

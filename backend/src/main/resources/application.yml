@@ -12,6 +12,14 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  app:
+    jwt:
+      secret: ${JWT_SECRET}
+      expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    admin:
+      name: ${ADMIN_NAME:System Admin}
+      email: ${ADMIN_EMAIL}
+      password: ${ADMIN_PASSWORD}
 
 server:
   port: ${SERVER_PORT:8080}
