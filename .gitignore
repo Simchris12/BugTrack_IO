@@ -18,6 +18,8 @@ yarn-debug.log*
 .env
 .env.local
 .env.*.local
+.env.*
+!.env.example
 
 # Uploads & local evidence storage
 uploads/
