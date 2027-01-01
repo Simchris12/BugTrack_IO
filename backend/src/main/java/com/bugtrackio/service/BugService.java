@@ -4,6 +4,7 @@ import com.bugtrackio.dto.bug.AssignBugRequest;
 import com.bugtrackio.dto.bug.BugResponse;
 import com.bugtrackio.dto.bug.CreateBugRequest;
 import com.bugtrackio.dto.bug.UpdateBugStatusRequest;
+import com.bugtrackio.event.BugStatusChangedEvent;
 import com.bugtrackio.exception.ResourceNotFoundException;
 import com.bugtrackio.mapper.BugMapper;
 import com.bugtrackio.model.Bug;
@@ -16,6 +17,7 @@ import com.bugtrackio.repository.BugRepository;
 import com.bugtrackio.repository.BugSpecifications;
 import com.bugtrackio.repository.ProjectRepository;
 import com.bugtrackio.repository.UserRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,17 +35,20 @@ public class BugService {
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
     private final BugMapper bugMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     public BugService(
             BugRepository bugRepository,
             ProjectRepository projectRepository,
             UserRepository userRepository,
-            BugMapper bugMapper
+            BugMapper bugMapper,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.bugRepository = bugRepository;
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.bugMapper = bugMapper;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -110,8 +115,18 @@ public class BugService {
     @Transactional
     public BugResponse updateStatus(Long bugId, UpdateBugStatusRequest request) {
         Bug bug = findBugWithDetailsOrThrow(bugId);
+        BugStatus previousStatus = bug.getStatus();
+
         bug.changeStatus(request.status());
         Bug savedBug = bugRepository.save(bug);
+
+        eventPublisher.publishEvent(new BugStatusChangedEvent(
+                savedBug.getId(),
+                savedBug.getReporter().getId(),
+                previousStatus,
+                savedBug.getStatus()
+        ));
+
         return bugMapper.toResponse(savedBug);
     }
 
